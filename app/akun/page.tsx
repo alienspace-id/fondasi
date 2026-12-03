@@ -20,11 +20,18 @@ export default async function AkunPage({ searchParams }: { searchParams: Promise
 
   // Klien atas nama pengguna: RLS memastikan hanya data miliknya yang terbaca.
   const supabase = await createClient();
-  const [{ data: subscription }, { data: orders }, { data: plans }] = await Promise.all([
-    supabase.from("subscriptions").select("current_period_end, plans(name)").maybeSingle<{
-      current_period_end: string;
-      plans: { name: string } | null;
-    }>(),
+  const [{ data: subscription }, { data: lastPaid }, { data: orders }, { data: plans }] = await Promise.all([
+    supabase.from("subscriptions").select("current_period_end").maybeSingle<{ current_period_end: string }>(),
+    // Nama paket diambil dari order terakhir yang dibayar, bukan dari tabel plans:
+    // paket yang sudah dinonaktifkan tidak terbaca pengguna karena RLS.
+    // Pembayaran terakhir itulah yang menentukan paket di tabel subscriptions.
+    supabase
+      .from("orders")
+      .select("plan_name")
+      .in("status", ["paid", "refunded"])
+      .order("paid_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ plan_name: string }>(),
     supabase
       .from("orders")
       .select("id, plan_name, amount, status, created_at, paid_at")
@@ -60,8 +67,8 @@ export default async function AkunPage({ searchParams }: { searchParams: Promise
         <h2>Langganan</h2>
         {active ? (
           <p>
-            <strong>{subscription.plans?.name}</strong> aktif sampai {tanggal(subscription.current_period_end)}.
-            Perpanjangan ditambahkan setelah tanggal itu.
+            {lastPaid ? <strong>{lastPaid.plan_name}</strong> : "Langgananmu"} aktif sampai{" "}
+            {tanggal(subscription.current_period_end)}. Perpanjangan ditambahkan setelah tanggal itu.
           </p>
         ) : subscription ? (
           <p>Langgananmu habis pada {tanggal(subscription.current_period_end)}.</p>

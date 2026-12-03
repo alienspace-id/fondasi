@@ -26,7 +26,7 @@ Buka `http://localhost:3000`.
 ### 1. Supabase
 
 1. Buat proyek di [supabase.com](https://supabase.com).
-2. Di **SQL Editor**, jalankan isi `supabase/migrations/20261101000000_init.sql`, lalu `supabase/seed.sql` (contoh paket; ubah harganya sesuai produkmu). Kalau memakai Supabase CLI: `supabase db push`.
+2. Di **SQL Editor**, jalankan isi `supabase/migrations/20261101000000_init.sql`, lalu `supabase/seed.sql` (contoh paket; ubah harganya sesuai produkmu). Kalau memakai Supabase CLI, `supabase db push` hanya menjalankan migrasi, jadi `supabase/seed.sql` tetap dijalankan di SQL Editor. Tanpa seed, tabel paket kosong dan halaman Akun tidak menampilkan tombol Bayar.
 3. Di **Project Settings → API Keys**, salin URL proyek, publishable key, dan secret key ke `.env.local`.
 4. Di **Authentication → URL Configuration**, isi **Site URL** dengan alamat aplikasimu, lalu tambahkan `http://localhost:3000/**` dan `https://domainmu.com/**` ke **Redirect URLs**.
 
@@ -44,10 +44,12 @@ Saat mencoba di lokal, `SMTP_HOST` boleh dikosongkan: kuitansi dan pengingat han
 
 ```html
 <h2>Masuk</h2>
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/akun">Masuk ke akunmu</a></p>
+<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Masuk ke akunmu</a></p>
 ```
 
 **Site URL** di langkah Supabase nomor 4 harus berisi alamat aplikasimu, karena `{{ .SiteURL }}` diambil dari situ.
+
+Setelah masuk, pengguna kembali ke halaman yang tadi dibukanya, misalnya kuitansi dari email. Tujuan itu disimpan di cookie browser tempat link diminta, jadi kalau link dibuka di perangkat lain, pengguna masuk ke halaman Akun.
 
 ### 3. Login Google (opsional)
 

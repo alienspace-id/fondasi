@@ -1,7 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { safeNext, siteUrl } from "@/lib/auth";
+import { LOGIN_NEXT_COOKIE, safeNext, siteUrl } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { sent?: string; error?: string };
@@ -22,6 +23,15 @@ export async function signInWithEmail(_prev: LoginState, formData: FormData): Pr
     // Batas kirim email bawaan Supabase sangat kecil tanpa SMTP sendiri; lihat README.
     return { error: error.status === 429 ? "Terlalu banyak permintaan. Coba lagi beberapa menit lagi." : "Link masuk belum bisa dikirim. Coba lagi." };
   }
+  // Dibaca /auth/confirm, karena template email {{ .TokenHash }} tidak membawa next.
+  // Berlaku selama link masuk Supabase (bawaan 1 jam).
+  (await cookies()).set(LOGIN_NEXT_COOKIE, next, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60,
+    path: "/",
+  });
   return { sent: email };
 }
 

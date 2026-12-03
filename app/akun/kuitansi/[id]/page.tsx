@@ -10,8 +10,8 @@ export const metadata = { title: "Kuitansi" };
 // Kuitansi pembayaran, bisa dicetak atau disimpan sebagai PDF dari browser.
 // Ini bukan faktur pajak: pengusaha yang belum PKP tidak boleh menerbitkan faktur pajak.
 export default async function KuitansiPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
   const { id } = await params;
+  await requireUser(`/akun/kuitansi/${encodeURIComponent(id)}`);
 
   const supabase = await createClient();
   const { data: order } = await supabase

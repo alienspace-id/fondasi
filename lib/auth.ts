@@ -4,6 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export type User = { id: string; email: string };
 
+// Halaman tujuan setelah login lewat link email. Disimpan di cookie saat link diminta,
+// karena template email {{ .TokenHash }} tidak membawa parameter next.
+export const LOGIN_NEXT_COOKIE = "login_next";
+
 // getClaims memverifikasi token login, jadi aman dipakai untuk melindungi halaman.
 // Jangan pakai getSession untuk keputusan akses: isinya tidak diverifikasi.
 export async function getUser(): Promise<User | null> {
@@ -14,16 +18,25 @@ export async function getUser(): Promise<User | null> {
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
 }
 
-export async function requireUser(): Promise<User> {
+// next: path halaman ini, supaya pengguna kembali ke sini setelah login.
+export async function requireUser(next?: string): Promise<User> {
   const user = await getUser();
-  if (!user) redirect("/masuk");
+  if (!user) redirect(next ? `/masuk?next=${encodeURIComponent(next)}` : "/masuk");
   return user;
 }
 
 // Hanya izinkan redirect ke path di situs sendiri, bukan ke domain lain.
+// Jangan dicek dengan regex: browser membuang tab dan baris baru di URL, jadi "/\t/evil.com"
+// dibaca sebagai "//evil.com". Path diurai dengan parser URL yang sama, lalu asalnya dicek.
 export function safeNext(value: string | null | undefined, fallback = "/akun"): string {
-  // "//domain" dan "/\domain" dibaca browser sebagai domain lain.
-  return value && value.startsWith("/") && !/^\/[/\\]/.test(value) ? value : fallback;
+  if (!value?.startsWith("/")) return fallback;
+  const base = "http://situs.invalid";
+  try {
+    const url = new URL(value, base);
+    return url.origin === base ? url.pathname + url.search + url.hash : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export function siteUrl(): string {
