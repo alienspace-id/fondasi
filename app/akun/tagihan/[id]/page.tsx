@@ -10,8 +10,8 @@ export const metadata = { title: "Status pembayaran" };
 // Tujuan setelah pembeli selesai di halaman bayar gateway. Status di sini dibaca dari database,
 // yang hanya diubah webhook atau cron. Parameter di URL dari gateway tidak dipercaya.
 export default async function TagihanPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
   const { id } = await params;
+  await requireUser(`/akun/tagihan/${encodeURIComponent(id)}`);
 
   const supabase = await createClient();
   const { data: order } = await supabase

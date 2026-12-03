@@ -89,6 +89,17 @@ describe("orders", () => {
     expect(rows.map((r) => r.id)).toEqual(["ORD-A"]);
   });
 
+  it("nama paket tetap terbaca dari order setelah paketnya dinonaktifkan", async () => {
+    await service(() => db.query("select public.mark_order_paid('ORD-A', 'qris')"));
+    await db.query("update public.plans set active = false where id = 'bulanan'");
+    const plans = await userA(() => db.query("select id from public.plans where id = 'bulanan'"));
+    expect(plans.rows).toEqual([]);
+    const { rows } = await userA(() =>
+      db.query("select plan_name from public.orders where status = 'paid' order by paid_at desc limit 1"),
+    );
+    expect(rows).toEqual([{ plan_name: "Pro Bulanan" }]);
+  });
+
   it("pengguna tidak bisa membuat order atau menandainya lunas", async () => {
     await expect(
       userA(() =>
