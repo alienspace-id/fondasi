@@ -126,9 +126,10 @@ Test RLS memakai [PGlite](https://pglite.dev) (Postgres yang berjalan di Node), 
 
 PGlite meniru role dan `auth.uid()` Supabase, bukan Supabase sungguhan. Kalau kamu memakai fitur Supabase lain di policy (misalnya `auth.jwt()`), tambahkan tiruannya di `tests/supabase-stub.sql`.
 
-## Versi Pro
+## Panduan terkait
 
-Versi Pro sedang disiapkan untuk operasional jualan: panel admin (pengguna, transaksi, paket), transfer manual dengan verifikasi admin untuk berjualan sebelum akun gateway aktif, kode promo dan kuota harga, serta fitur hak data pengguna. Daftar waitlist di [fondasi.pages.dev](https://fondasi.pages.dev/?ref=github) untuk harga early bird.
+- [Tutorial Midtrans Snap di Next.js](https://fondasi.alienspace.dev/tutorial-midtrans-nextjs): alur checkout dan webhook yang dipakai repo ini, dijelaskan langkah demi langkah.
+- [Panduan aktivasi akun Midtrans](https://fondasi.alienspace.dev/panduan-aktivasi-midtrans): dokumen, kriteria situs, dan pindah ke production.
 
 ## Batasan
 
